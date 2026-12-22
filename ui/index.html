@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini Dictation</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <!-- Compact Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot" id="statusDot"></span>
+        <span class="title">Gemini Dictation</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="quota-pill" id="quotaPill" type="button" title="مصرف امروز — برای تنظیم کلیک کنید">
+          <span class="q-dot" id="quotaDot"></span>
+          <span id="quotaText" dir="ltr">0/250</span>
+        </button>
+        <div class="seg">
+          <button class="seg-btn active" data-tab="home">خانه</button>
+          <button class="seg-btn" data-tab="history">تاریخچه</button>
+          <button class="seg-btn" data-tab="settings">تنظیمات</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- HOME -->
+    <main class="view active" id="view-home">
+      <div class="banner hidden" id="noKeyBanner" onclick="switchTab('settings')">
+        کلید API وارد نشده — برای تنظیم کلیک کنید
+      </div>
+
+      <section class="hero">
+        <button class="mic-btn" id="recordBtn" title="شروع / توقف ضبط">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+            <path d="M5 10a7 7 0 0 0 14 0"></path>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+          </svg>
+        </button>
+
+        <div class="status-text" id="heroStatus">آماده به کار</div>
+        <div class="meta-row">
+          <kbd id="hotkeyChip">CTRL+SPACE</kbd>
+          <span class="sep">·</span>
+          <span id="timerText" class="mono">00:00</span>
+          <span class="sep">·</span>
+          <span id="speedChip" class="mono">—</span>
+        </div>
+        <div class="waveform" id="waveform"></div>
+        <button class="cancel-link hidden" id="cancelBtn">لغو ضبط</button>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span>آخرین متن</span>
+          <button class="link" id="copyLastBtn">کپی</button>
+        </div>
+        <div class="last-text" id="lastText">هنوز متنی تبدیل نشده است.</div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span>موارد اخیر</span>
+          <span class="muted" id="modelChip">gemini-3.5-flash-lite</span>
+        </div>
+        <div class="mini-history" id="miniHistory"></div>
+      </section>
+    </main>
+
+    <!-- HISTORY -->
+    <main class="view" id="view-history">
+      <div class="card">
+        <div class="card-head">
+          <span>تاریخچه کامل</span>
+          <div class="row-gap">
+            <button class="btn-icon" id="exportHistBtn" type="button" style="padding:3px 8px;">خروجی .txt</button>
+            <button class="btn-icon danger" id="clearHistBtn" type="button" style="padding:3px 8px;">پاک‌کردن همه</button>
+          </div>
+        </div>
+        <input type="text" id="historySearchInput" placeholder="جستجو در متن‌ها..." />
+        <div class="full-history" id="fullHistoryList"></div>
+      </div>
+    </main>
+
+    <!-- SETTINGS -->
+    <main class="view" id="view-settings">
+      <div class="card">
+        <div class="card-head">
+          <span>سرویس و کلید API</span>
+          <a href="#" class="link" id="getApiKeyLink">دریافت کلید رایگان ↗</a>
+        </div>
+        <label class="field" style="margin-top:0;margin-bottom:8px;">
+          <span>سرویس (Provider)</span>
+          <select id="providerSelect">
+            <option value="gemini">Google Gemini</option>
+            <option value="groq">Groq (Whisper Turbo / v3)</option>
+            <option value="openai">OpenAI (Whisper)</option>
+            <option value="custom">Custom (OpenAI-Compatible)</option>
+          </select>
+        </label>
+        <div class="row-gap">
+          <input type="password" id="apiKeyInput" dir="ltr" placeholder="کلید خود را وارد کنید..." />
+          <button class="btn-icon" id="toggleKeyBtn" type="button">نمایش</button>
+        </div>
+
+        <label class="field hidden" id="baseUrlField">
+          <span>Base URL</span>
+          <input type="text" id="baseUrlInput" dir="ltr" placeholder="http://localhost:8000/v1" />
+        </label>
+
+        <label class="field">
+          <span>مدل</span>
+          <div class="row-gap">
+            <select id="modelSelect" dir="ltr"></select>
+            <button class="btn-icon" id="fetchModelsBtn" type="button">لیست</button>
+          </div>
+          <input type="text" id="modelCustomInput" class="hidden" dir="ltr" placeholder="نام مدل سفارشی..." />
+        </label>
+
+        <div class="inline-row">
+          <button class="btn-soft" id="testConnBtn" type="button">تست اتصال</button>
+          <span class="conn-msg" id="connStatus"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="grid-2">
+          <label class="field">
+            <span>کلید میانبر (کلیک و فشار دهید)</span>
+            <input type="text" id="hotkeyInput" dir="ltr" readonly placeholder="کلیک کنید..." title="کلیک کنید و کلید ترکیبی دلخواه را فشار دهید" style="cursor:pointer;" />
+          </label>
+          <label class="field">
+            <span>سبک متن</span>
+            <select id="profileSelect">
+              <option value="natural_fa">فارسی طبیعی</option>
+              <option value="formal_fa">رسمی</option>
+              <option value="casual_fa">محاوره‌ای</option>
+              <option value="kurdish_sorani">کوردی سۆرانی</option>
+              <option value="translate_en">ترجمه انگلیسی</option>
+              <option value="custom">سفارشی</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>حالت ضبط با کلید میانبر</span>
+          <select id="recordModeSelect">
+            <option value="toggle">یک بار بزن شروع، یک بار بزن توقف (Toggle)</option>
+            <option value="ptt">نگه دار و صحبت کن (Push-to-Talk)</option>
+          </select>
+        </label>
+
+        <details class="prompt-details">
+          <summary>میانبر سریع زبان‌ها (اختیاری)</summary>
+          <div class="grid-3" style="margin-top:8px;">
+            <label class="field" style="margin-top:0;">
+              <span>فارسی</span>
+              <input type="text" id="hkFaInput" class="hk-rec" dir="ltr" readonly placeholder="خالی" />
+            </label>
+            <label class="field" style="margin-top:0;">
+              <span>کوردی سۆرانی</span>
+              <input type="text" id="hkCkbInput" class="hk-rec" dir="ltr" readonly placeholder="خالی" />
+            </label>
+            <label class="field" style="margin-top:0;">
+              <span>ترجمه انگلیسی</span>
+              <input type="text" id="hkEnInput" class="hk-rec" dir="ltr" readonly placeholder="خالی" />
+            </label>
+          </div>
+          <div class="muted" style="margin-top:4px;font-family:inherit;">کلیک کنید و کلید ترکیبی بزنید (Backspace = پاک‌کردن)</div>
+        </details>
+
+        <div class="field">
+          <span>تم ظاهری</span>
+          <div class="theme-chips" id="themeChips">
+            <button type="button" class="theme-chip" data-theme-val="system">
+              <span class="swatch sw-system"></span><span>ویندوز</span>
+            </button>
+            <button type="button" class="theme-chip" data-theme-val="liquid">
+              <span class="swatch sw-liquid"></span><span>گلاس</span>
+            </button>
+            <button type="button" class="theme-chip" data-theme-val="midnight">
+              <span class="swatch sw-midnight"></span><span>تیره</span>
+            </button>
+            <button type="button" class="theme-chip" data-theme-val="light">
+              <span class="swatch sw-light"></span><span>روشن</span>
+            </button>
+            <button type="button" class="theme-chip" data-theme-val="aurora">
+              <span class="swatch sw-aurora"></span><span>اقیانوسی</span>
+            </button>
+          </div>
+          <input type="hidden" id="themeSelect" value="system" />
+        </div>
+
+        <label class="field">
+          <span>میکروفون ورودی</span>
+          <select id="micSelect"></select>
+        </label>
+
+        <label class="field">
+          <span>Proxy (اختیاری)</span>
+          <input type="text" id="proxyInput" dir="ltr" placeholder="http://127.0.0.1:7890" />
+        </label>
+
+        <label class="field">
+          <span>سقف درخواست روزانه (0 = نامحدود)</span>
+          <div class="row-gap">
+            <input type="number" id="dailyLimitInput" dir="ltr" min="0" step="1" placeholder="250" />
+            <button class="btn-icon" id="resetUsageBtn" type="button">ریست امروز</button>
+          </div>
+        </label>
+
+        <details class="prompt-details">
+          <summary>ویرایش دستور (Prompt)</summary>
+          <textarea id="promptInput" rows="3"></textarea>
+        </details>
+      </div>
+
+      <div class="card checks">
+        <label class="check"><span>بوق شروع/پایان</span><input type="checkbox" id="beepToggle" /></label>
+        <label class="check"><span>بازگردانی کلیپ‌بورد</span><input type="checkbox" id="restoreClipToggle" /></label>
+        <label class="check"><span>شروع خودکار با ویندوز</span><input type="checkbox" id="autostartToggle" /></label>
+      </div>
+
+      <button class="btn-save" id="saveBtn">ذخیره تنظیمات</button>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>

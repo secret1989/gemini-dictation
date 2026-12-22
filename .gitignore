@@ -1,0 +1,8 @@
+config.json
+history.json
+usage.json
+debug.log
+__pycache__/
+*.pyc
+build/
+dist/

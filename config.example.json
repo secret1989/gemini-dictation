@@ -1,0 +1,44 @@
+{
+  "provider": "gemini",
+  "providers": {
+    "gemini": {
+      "api_key": "",
+      "model": "gemini-3.5-flash-lite",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta"
+    },
+    "groq": {
+      "api_key": "",
+      "model": "whisper-large-v3-turbo",
+      "base_url": "https://api.groq.com/openai/v1"
+    },
+    "openai": {
+      "api_key": "",
+      "model": "whisper-1",
+      "base_url": "https://api.openai.com/v1"
+    },
+    "custom": {
+      "api_key": "",
+      "model": "whisper-large-v3-turbo",
+      "base_url": "http://localhost:8000/v1"
+    }
+  },
+  "hotkey": "ctrl+space",
+  "record_mode": "toggle",
+  "profile_hotkeys": {
+    "natural_fa": "",
+    "kurdish_sorani": "",
+    "translate_en": ""
+  },
+  "cancel_key": "esc",
+  "input_device": "",
+  "prompt_profile": "natural_fa",
+  "theme": "system",
+  "daily_limit": 250,
+  "sample_rate": 16000,
+  "channels": 1,
+  "beep_enabled": true,
+  "restore_clipboard": true,
+  "timeout_seconds": 30,
+  "proxy": "",
+  "prompt": "این فایل صوتی را با نهایت دقت به متن فارسی تبدیل کن. اگر گوینده کلمات یا اصطلاحات انگلیسی هم به کار برد، همان‌ها را درست بنویس. املای فارسی، نیم‌فاصله‌ها (مثل می‌شود، برنامه‌ها، نمی‌کنم) و علائم نگارشی را صحیح رعایت کن. فقط و فقط متن نهایی گفته‌شده را خروجی بده؛ هیچ توضیح اضافه، پیشوند، گیومه یا پاسخی به متن ننویس."
+}

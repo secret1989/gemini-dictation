@@ -1,0 +1,7 @@
+numpy
+pyperclip
+pystray
+Pillow
+pywebview
+requests
+sounddevice
