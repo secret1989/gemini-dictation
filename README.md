@@ -11,60 +11,83 @@
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6?style=flat-square)
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat-square)
 
-[⬇️ دانلود نصب‌کننده (Setup.exe)](https://github.com/secret1989/gemini-dictation/releases/latest/download/GeminiDictation-Setup.exe) · [📦 دانلود نسخه Portable](https://github.com/secret1989/gemini-dictation/releases/latest/download/GeminiDictation.exe) · [📋 تغییرات نسخه](https://github.com/secret1989/gemini-dictation/releases)
-
 <br />
 
-<img src="docs/screenshot.png" alt="Gemini Dictation — Liquid Glass Theme" width="360" />
+<img src="docs/screenshot.png" alt="Gemini Dictation — Liquid Glass Theme" width="340" />
 
 </div>
 
 ---
 
+<div dir="rtl">
+
+## ⬇️ دانلود آخرین نسخه (`v1.0.0`)
+
+| نسخه | نام فایل | حجم | توضیحات | دانلود |
+| :--- | :--- | :---: | :--- | :---: |
+| **نصب‌کننده (پیشنهادی)** | `GeminiDictation-Setup.exe` | `34.1 MB` | نصب استاندارد بدون نیاز به دسترسی Administrator (شورت‌کات دسکتاپ، منوی استارت و Uninstall تمیز) | [دانلود مستقیم](https://github.com/secret1989/gemini-dictation/releases/latest/download/GeminiDictation-Setup.exe) |
+| **نسخه پرتابل** | `GeminiDictation.exe` | `32.5 MB` | اجرای مستقیم بدون نیاز به نصب (قابل حمل) | [دانلود مستقیم](https://github.com/secret1989/gemini-dictation/releases/latest/download/GeminiDictation.exe) |
+
+> **نکته:** هیچ کلید API شخصی داخل فایل‌های اجرایی وجود ندارد. پس از نصب و اجرا، از تب **تنظیمات** کلید API خودتان را وارد کنید.
+> مشاهده همه نسخه‌ها و تغییرات در [صفحه Releases](https://github.com/secret1989/gemini-dictation/releases).
+
 ## ✨ ویژگی‌ها
-- **رابط مدرن RTL فارسی** با موتور بومی **Edge WebView2** و **۵ تم ظاهری** (هماهنگ خودکار با Dark/Light mode ویندوز، **لایکویید گلاس / Liquid Glass**، شب سرمه‌ای، روشن تمیز، نئون اقیانوسی) + هماهنگی خودکار رنگ Title Bar ویندوز
-- **پشتیبانی از فارسی و کوردی سۆرانی** همراه با نرمال‌سازی خودکار حروف عربی (`ك`→`ک`، `ي`/`ى`→`ی`، `ة`→`ە`)
-- **نوار شناور کوچک (Mini Floating Pill)** با موج صدای زنده، دکمه‌های **توقف / لغو** و **قابلیت جابه‌جایی با ماوس (Drag)** و ذخیره خودکار موقعیت
+
+- **رابط مدرن RTL فارسی** با موتور بومی **Edge WebView2** و **۵ تم ظاهری** (هماهنگ خودکار با Dark/Light mode ویندوز، **لایکویید گلاس / Liquid Glass**، شب سرمه‌ای، روشن تمیز، نئون اقیانوسی) همراه با هماهنگی رنگ Title Bar ویندوز
+- **پشتیبانی از فارسی و کوردی سۆرانی** همراه با نرمال‌سازی خودکار حروف عربی (`ك` ← `ک`، `ي`/`ى` ← `ی`، `ة` ← `ە`)
+- **نوار شناور کوچک (Mini Floating Pill)** با موج صدای زنده، دکمه‌های **توقف / لغو** و **قابلیت جابه‌جایی با ماوس (Drag)** با ذخیره خودکار موقعیت
 - **حالت Toggle و Push-to-Talk:** انتخاب بین دو بار زدن کلید میانبر یا نگه‌داشتن کلید هنگام صحبت
 - **میانبر سریع زبان‌ها:** تعریف کلید میانبر جداگانه برای شروع مستقیم با **فارسی**، **کوردی سۆرانی** یا **ترجمه انگلیسی**
 - **Multi-Provider + Fallback خودکار:** پشتیبانی از **Google Gemini**، **Groq (Whisper Turbo / v3)**، **OpenAI (Whisper)** و **Custom (OpenAI-Compatible)**
 - **جای‌گذاری مطمئن (`Win32 SendInput`)** همراه با ذخیره فوکوس پنجره مقصد، تلاش مجدد کپی و بازگردانی غیرمسدودکننده کلیپ‌بورد
-- **شمارنده مصرف و سقف روزانه** در نوار بالایی (با خواندن هدر واقعی `x-ratelimit-*` برای Groq/OpenAI و تنظیم سقف دلخواه کاربر)
-- **تب تاریخچه کامل:** جستجو در ۳۰ مورد اخیر، کپی، حذف تکی/یکجا و خروجی `.txt`
-- **چندکاربره و امن:** هیچ کلید API داخل فایل اجرایی ذخیره نمی‌شود؛ هر کاربر کلید خودش را وارد می‌کند و تنظیمات در نسخه `.exe` داخل `%APPDATA%\GeminiDictation\` نگهداری می‌شود
+- **شمارنده مصرف و سقف روزانه** در نوار بالایی (همراه با خواندن هدر واقعی `x-ratelimit-*` برای Groq/OpenAI و امکان تنظیم سقف دلخواه)
+- **تب تاریخچه کامل:** جستجو در ۳۰ مورد اخیر، کپی با یک کلیک، حذف تکی/یکجا و خروجی `.txt`
+- **چندکاربره و امن:** تنظیمات کاربر در نسخه `.exe` داخل `%APPDATA%\GeminiDictation\` ذخیره می‌شود
 
-## ⬇️ دانلود و نصب سریع
-1. فایل **[GeminiDictation-Setup.exe](https://github.com/secret1989/gemini-dictation/releases/latest/download/GeminiDictation-Setup.exe)** را دانلود و اجرا کنید (نیازی به دسترسی Administrator نیست).
+## 🚀 شروع سریع
+
+1. فایل **`GeminiDictation-Setup.exe`** را از جدول بالا دانلود و نصب کنید.
 2. برنامه را باز کنید و در تب **تنظیمات** کلید API یکی از سرویس‌های زیر را وارد کنید:
    - [Google AI Studio (Gemini — رایگان)](https://aistudio.google.com/apikey)
    - [Groq Console (Whisper — رایگان و سریع)](https://console.groq.com/keys)
    - [OpenAI Platform](https://platform.openai.com/api-keys)
-3. کلید **`Ctrl + Space`** را بزنید، صحبت کنید و دوباره بزنید تا متن همان‌جا تایپ شود!
+3. کلید **`Ctrl + Space`** را بزنید، صحبت کنید و دوباره بزنید تا متن همان‌جا تایپ شود.
 
-## 🛠️ اجرا از سورس
+## 🔒 حریم خصوصی
+
+فایل‌های `config.json`، `history.json`، `usage.json` و `debug.log` در `.gitignore` قرار دارند و روی GitHub آپلود نمی‌شوند.
+
+</div>
+
+---
+
+<div dir="ltr">
+
+## 🛠️ Run from Source
+
 ```bash
 pip install -r requirements.txt
 python main.py
 ```
 
-## 📦 ساخت فایل مستقل `.exe` و `Setup.exe`
+## 📦 Build `.exe` and Installer (`Setup.exe`)
+
 ```bash
 pyinstaller --noconfirm GeminiDictation.spec
 "C:\Users\<USER>\AppData\Local\Programs\Inno Setup 6\ISCC.exe" installer.iss
 ```
 
-## 🔒 حریم خصوصی
-فایل‌های `config.json`، `history.json`، `usage.json` و `debug.log` در `.gitignore` قرار دارند و روی GitHub آپلود نمی‌شوند.
-
----
-
 ## 🌍 English Overview
-**Gemini Dictation** is a lightweight, modern, RTL-ready Windows voice dictation app built with Python + Edge WebView2 (`pywebview`).
+
+**Gemini Dictation** is a lightweight, modern, RTL-ready Windows voice dictation app built with Python and Edge WebView2 (`pywebview`).
 
 - **Languages:** Persian (`fa`), Sorani Kurdish (`ckb` with automatic Unicode normalization), and English translation.
-- **Multi-Provider AI:** Google Gemini, Groq Whisper (`whisper-large-v3-turbo` / `v3`), OpenAI Whisper, or any OpenAI-compatible endpoint — with automatic fallback on errors/`429`.
+- **Multi-Provider AI:** Google Gemini, Groq Whisper (`whisper-large-v3-turbo` / `v3`), OpenAI Whisper, or any OpenAI-compatible endpoint — with automatic fallback on errors or `429`.
 - **UX:** 5 themes including **Liquid Glass** & automatic Windows Dark/Light sync, draggable **Mini Floating Pill**, **Toggle & Push-to-Talk** modes, per-language hotkeys, daily usage counter, searchable history with `.txt` export, and reliable **Win32 `SendInput`** pasting.
-- **BYOK (Bring Your Own Key):** Zero hardcoded keys. Frozen builds store user data in `%APPDATA%\GeminiDictation\`.
+- **BYOK (Bring Your Own Key):** Zero hardcoded API keys. Frozen builds store user data in `%APPDATA%\GeminiDictation\`.
 
-## 📄 مجوز / License
-منتشرشده تحت مجوز [MIT](LICENSE).
+## 📄 License
+
+Released under the [MIT License](LICENSE).
+
+</div>
