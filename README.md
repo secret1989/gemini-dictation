@@ -13,6 +13,10 @@
 
 [⬇️ دانلود نصب‌کننده (Setup.exe)](https://github.com/secret1989/gemini-dictation/releases/latest/download/GeminiDictation-Setup.exe) · [📦 دانلود نسخه Portable](https://github.com/secret1989/gemini-dictation/releases/latest/download/GeminiDictation.exe) · [📋 تغییرات نسخه](https://github.com/secret1989/gemini-dictation/releases)
 
+<br />
+
+<img src="docs/screenshot.png" alt="Gemini Dictation — Liquid Glass Theme" width="360" />
+
 </div>
 
 ---
