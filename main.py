@@ -5,7 +5,10 @@ import io
 import json
 import logging
 import os
+import re
+import subprocess
 import sys
+import tempfile
 import threading
 import time
 import wave
@@ -49,6 +52,10 @@ LOG_PATH = DATA_DIR / "debug.log"
 
 THEME_REG_PATH = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
 AUTOSTART_REG_PATH = r"Software\Microsoft\Windows\CurrentVersion\Run"
+APP_VERSION = "1.1.0"
+GITHUB_REPO = "secret1989/gemini-dictation"
+GITHUB_LATEST_RELEASE_API = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
+
 AUTOSTART_VALUE_NAME = "GeminiDictation"
 VALID_THEMES = ("system", "liquid", "midnight", "light", "aurora")
 MAX_HISTORY = 30
@@ -651,6 +658,7 @@ class DictationService:
         self.history = load_history()
         self.usage = load_usage()
         self.server_quota: dict = {}
+        self.update_info: dict = {"has_update": False, "latest_tag": f"v{APP_VERSION}", "ok": False}
         self.lock = threading.Lock()
         self.http = requests.Session()  # Keep-alive TLS connection pool for faster API calls
 
@@ -780,6 +788,82 @@ class DictationService:
                     if eff != self._last_eff_theme:
                         self._push_theme_to_windows(eff)
             time.sleep(0.09)
+
+    def check_for_update(self) -> dict:
+        try:
+            r = self.http.get(
+                GITHUB_LATEST_RELEASE_API,
+                headers={"Accept": "application/vnd.github+json", "User-Agent": f"GeminiDictation/{APP_VERSION}"},
+                timeout=12,
+                proxies=self._proxies(),
+            )
+            if r.status_code != 200:
+                return {"ok": False, "has_update": False, "message": f"خطای سرور: HTTP {r.status_code}"}
+            data = r.json()
+            tag = (data.get("tag_name") or "").strip()
+            html_url = data.get("html_url") or f"https://github.com/{GITHUB_REPO}/releases/latest"
+
+            def _ver_tuple(v: str) -> tuple[int, ...]:
+                nums = [int(x) for x in re.findall(r"\d+", v or "")]
+                return tuple(nums) if nums else (0,)
+
+            has_update = _ver_tuple(tag) > _ver_tuple(APP_VERSION)
+            setup_url = ""
+            for asset in data.get("assets") or []:
+                name = (asset.get("name") or "").lower()
+                if name.endswith("-setup.exe") or "setup" in name:
+                    setup_url = asset.get("browser_download_url") or ""
+                    break
+
+            info = {
+                "ok": True,
+                "has_update": has_update,
+                "current_version": APP_VERSION,
+                "latest_tag": tag or f"v{APP_VERSION}",
+                "setup_url": setup_url,
+                "release_url": html_url,
+                "message": f"نسخه جدید {tag} در دسترس است" if has_update else "شما آخرین نسخه را دارید ✓",
+            }
+            self.update_info = info
+            return info
+        except Exception as exc:
+            return {"ok": False, "has_update": False, "message": f"خطا در ارتباط: {str(exc)[:60]}"}
+
+    def download_and_install_update(self) -> dict:
+        info = self.update_info or {}
+        if not info.get("has_update"):
+            info = self.check_for_update()
+        if not info.get("has_update"):
+            return {"ok": False, "message": "نسخه جدیدی یافت نشد"}
+
+        setup_url = info.get("setup_url") or ""
+        release_url = info.get("release_url") or f"https://github.com/{GITHUB_REPO}/releases/latest"
+        if not setup_url:
+            webbrowser.open(release_url)
+            return {"ok": True, "message": "صفحه دانلود در مرورگر باز شد"}
+
+        try:
+            r = self.http.get(setup_url, stream=True, timeout=60, proxies=self._proxies())
+            if r.status_code != 200:
+                webbrowser.open(release_url)
+                return {"ok": False, "message": f"خطای دانلود: HTTP {r.status_code}"}
+
+            out_path = Path(tempfile.gettempdir()) / f"GeminiDictation-Setup-{info.get('latest_tag', 'latest')}.exe"
+            with out_path.open("wb") as f:
+                for chunk in r.iter_content(chunk_size=131072):
+                    if chunk:
+                        f.write(chunk)
+
+            if out_path.stat().st_size < 1024 * 1024:
+                return {"ok": False, "message": "فایل دانلودشده ناقص است"}
+
+            subprocess.Popen([str(out_path)], close_fds=True)
+            threading.Timer(0.6, self.quit_app).start()
+            return {"ok": True, "message": "در حال اجرای نصب‌کننده نسخه جدید..."}
+        except Exception as exc:
+            logging.exception("Update download failed")
+            webbrowser.open(release_url)
+            return {"ok": False, "message": f"خطای دانلود: {str(exc)[:60]}"}
 
     def _capture_ratelimit_headers(self, pid: str, headers) -> None:
         try:
@@ -1249,6 +1333,8 @@ class ApiBridge:
             "usage": self._svc._usage_snapshot(),
             "windows_theme": get_windows_theme(),
             "effective_theme": resolve_effective_theme(self._svc.cfg.get("theme", "system")),
+            "app_version": APP_VERSION,
+            "update_info": self._svc.update_info,
         }
 
     def get_state(self) -> dict:
@@ -1265,7 +1351,14 @@ class ApiBridge:
             "history": self._svc.history[:5],
             "usage": self._svc._usage_snapshot(),
             "effective_theme": resolve_effective_theme(self._svc.cfg.get("theme", "system")),
+            "update_info": self._svc.update_info,
         }
+
+    def check_for_update(self) -> dict:
+        return self._svc.check_for_update()
+
+    def download_and_install_update(self) -> dict:
+        return self._svc.download_and_install_update()
 
     def preview_theme(self, theme: str) -> dict:
         t = (theme or "system").strip().lower()
@@ -1653,6 +1746,7 @@ def main() -> None:
     logging.info(f"Starting Gemini Dictation (minimal, provider={svc.provider}, has_key={bool(svc.api_key)})")
     svc.register_hotkeys()
     threading.Thread(target=svc._pill_pump_loop, daemon=True).start()
+    threading.Thread(target=svc.check_for_update, daemon=True).start()
     threading.Thread(target=svc.tray.run, daemon=True).start()
     webview.start(debug=False)
 

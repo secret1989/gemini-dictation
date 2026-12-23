@@ -265,11 +265,39 @@ async function bootstrap() {
   renderMiniHistory(data.history || []);
   renderUsage(data.usage);
 
+  if (data.app_version) {
+    const verEl = document.getElementById("appVersionText");
+    if (verEl) verEl.textContent = `v${data.app_version}`;
+  }
+  if (data.update_info) renderUpdateInfo(data.update_info);
+
   if (!data.has_key) {
     document.getElementById("noKeyBanner").classList.remove("hidden");
     switchTab("settings");
   }
   ready = true;
+}
+
+function renderUpdateInfo(info) {
+  const banner = document.getElementById("updateBanner");
+  const stEl = document.getElementById("updateStatus");
+  const instBtn = document.getElementById("installUpdateBtn");
+  if (!info || !stEl || !instBtn || !banner) return;
+
+  if (info.has_update) {
+    banner.textContent = `نسخه جدید ${info.latest_tag} آماده است — برای آپدیت کلیک کنید`;
+    banner.classList.remove("hidden");
+    stEl.className = "conn-msg ok";
+    stEl.textContent = `نسخه جدید: ${info.latest_tag}`;
+    instBtn.classList.remove("hidden");
+  } else {
+    banner.classList.add("hidden");
+    instBtn.classList.add("hidden");
+    if (info.checked) {
+      stEl.className = info.ok ? "conn-msg ok" : "conn-msg err";
+      stEl.textContent = info.message || (info.ok ? "شما آخرین نسخه را دارید ✓" : "خطا در بررسی");
+    }
+  }
 }
 
 function setThemeChipUI(themeVal) {
@@ -353,6 +381,10 @@ async function poll() {
     renderMiniHistory(st.history || []);
     if (st.usage) renderUsage(st.usage);
     if (st.effective_theme) applyTheme(st.effective_theme);
+    if (st.update_info && st.update_info.has_update) {
+      const b = document.getElementById("updateBanner");
+      if (b && b.classList.contains("hidden")) renderUpdateInfo(st.update_info);
+    }
     document.getElementById("noKeyBanner").classList.toggle("hidden", Boolean(st.has_key));
   } catch (_) {}
 }
@@ -549,6 +581,35 @@ function bind() {
       if (res?.effective_theme) applyTheme(res.effective_theme);
     };
   });
+  document.getElementById("checkUpdateBtn").onclick = async () => {
+    const btn = document.getElementById("checkUpdateBtn");
+    const st = document.getElementById("updateStatus");
+    btn.textContent = "در حال بررسی...";
+    st.className = "conn-msg";
+    st.textContent = "";
+    const info = await api().check_for_update();
+    btn.textContent = "بررسی آپدیت";
+    renderUpdateInfo({ ...info, checked: true });
+  };
+  document.getElementById("installUpdateBtn").onclick = async () => {
+    const btn = document.getElementById("installUpdateBtn");
+    const st = document.getElementById("updateStatus");
+    btn.disabled = true;
+    btn.textContent = "در حال دانلود...";
+    st.className = "conn-msg";
+    st.textContent = "لطفاً کمی صبر کنید...";
+    const res = await api().download_and_install_update();
+    if (!res?.ok) {
+      btn.disabled = false;
+      btn.textContent = "دانلود و نصب";
+      st.className = "conn-msg err";
+      st.textContent = res?.message || "خطا در دانلود";
+      showToast(res?.message || "خطا در دانلود", "err");
+    } else {
+      st.className = "conn-msg ok";
+      st.textContent = res.message || "در حال اجرای نصب‌کننده...";
+    }
+  };
   document.getElementById("resetUsageBtn").onclick = async () => {
     const u = await api().reset_usage();
     renderUsage(u);

@@ -1,7 +1,7 @@
 [Setup]
 AppId={{8D6B4A2E-5F1C-4C9B-9E3A-7A2D1F0B6C84}
 AppName=Gemini Dictation
-AppVersion=1.0.0
+AppVersion=1.1.0
 AppPublisher=Gemini Dictation
 DefaultDirName={localappdata}\Programs\GeminiDictation
 DefaultGroupName=Gemini Dictation

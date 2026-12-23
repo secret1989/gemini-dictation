@@ -32,6 +32,9 @@
       <div class="banner hidden" id="noKeyBanner" onclick="switchTab('settings')">
         کلید API وارد نشده — برای تنظیم کلیک کنید
       </div>
+      <div class="banner hidden" id="updateBanner" onclick="switchTab('settings')" style="border-color:rgba(34,197,94,0.5);background:rgba(34,197,94,0.14);color:var(--green);">
+        نسخه جدید در دسترس است — برای آپدیت کلیک کنید
+      </div>
 
       <section class="hero">
         <button class="mic-btn" id="recordBtn" title="شروع / توقف ضبط">
@@ -224,6 +227,18 @@
         <label class="check"><span>بوق شروع/پایان</span><input type="checkbox" id="beepToggle" /></label>
         <label class="check"><span>بازگردانی کلیپ‌بورد</span><input type="checkbox" id="restoreClipToggle" /></label>
         <label class="check"><span>شروع خودکار با ویندوز</span><input type="checkbox" id="autostartToggle" /></label>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span>نسخه و به‌روزرسانی</span>
+          <span class="muted" id="appVersionText">v1.1.0</span>
+        </div>
+        <div class="inline-row" style="margin-top:0;flex-wrap:wrap;">
+          <button class="btn-soft" id="checkUpdateBtn" type="button">بررسی آپدیت</button>
+          <button class="btn-soft hidden" id="installUpdateBtn" type="button" style="border-color:rgba(34,197,94,0.6);color:var(--green);">دانلود و نصب</button>
+          <span class="conn-msg" id="updateStatus"></span>
+        </div>
       </div>
 
       <button class="btn-save" id="saveBtn">ذخیره تنظیمات</button>
