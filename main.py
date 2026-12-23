@@ -52,7 +52,7 @@ LOG_PATH = DATA_DIR / "debug.log"
 
 THEME_REG_PATH = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
 AUTOSTART_REG_PATH = r"Software\Microsoft\Windows\CurrentVersion\Run"
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.1.1"
 GITHUB_REPO = "secret1989/gemini-dictation"
 GITHUB_LATEST_RELEASE_API = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
 
@@ -450,6 +450,11 @@ def _get_hwnd(window) -> int:
     return 0
 
 
+def _looks_like_url(text: str) -> bool:
+    s = (text or "").strip().lower()
+    return s.startswith(("http://", "https://", "ftp://", "ftps://", "magnet:"))
+
+
 def paste_text_win32(text: str, restore_clipboard: bool, target_hwnd: int = 0, own_hwnds: tuple[int, ...] = ()) -> None:
     user32 = ctypes.windll.user32
     previous = None
@@ -510,16 +515,20 @@ def paste_text_win32(text: str, restore_clipboard: bool, target_hwnd: int = 0, o
 
     logging.info(f"Paste dispatched (copied={copied}, fg={fg}, target={target_hwnd})")
 
-    # Restore previous clipboard asynchronously after target app has had time to read it
+    # Restore previous clipboard asynchronously after target app has had time to read it.
+    # Skip URLs so download managers (IDM, Mister Download, FDM, etc.) aren't re-triggered.
     if restore_clipboard and isinstance(previous, str) and previous != text:
-        def _restore():
-            time.sleep(0.45)
-            try:
-                if pyperclip.paste() == text:
-                    pyperclip.copy(previous)
-            except Exception:
-                pass
-        threading.Thread(target=_restore, daemon=True).start()
+        if _looks_like_url(previous):
+            logging.info("Skipped clipboard restore for URL to avoid triggering download managers")
+        else:
+            def _restore():
+                time.sleep(0.45)
+                try:
+                    if pyperclip.paste() == text:
+                        pyperclip.copy(previous)
+                except Exception:
+                    pass
+            threading.Thread(target=_restore, daemon=True).start()
 
 
 def list_input_devices() -> list[dict]:
