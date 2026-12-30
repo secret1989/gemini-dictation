@@ -13,6 +13,14 @@
 
 <br />
 
+<a href="https://github.com/secret1989/gemini-dictation/blob/main/docs/intro.mp4">
+  <img src="docs/intro-poster.png" alt="▶ تماشای ویدیوی معرفی Gemini Dictation" width="600" />
+</a>
+
+<sub>▶️ برای تماشا یا دانلود ویدیوی معرفی (`40s` · `1080p`) روی تصویر بالا کلیک کنید: [مشاهده ویدیو](docs/intro.mp4)</sub>
+
+<br /><br />
+
 <img src="docs/screenshot.png" alt="Gemini Dictation — Liquid Glass Theme" width="340" />
 
 </div>
