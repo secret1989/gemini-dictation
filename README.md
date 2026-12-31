@@ -13,11 +13,11 @@
 
 <br />
 
-<a href="https://github.com/secret1989/gemini-dictation/blob/main/docs/intro.mp4">
+<a href="https://github.com/secret1989/gemini-dictation/raw/main/docs/intro.mp4">
   <img src="docs/intro.gif" alt="Gemini Dictation — Intro Preview" width="600" />
 </a>
 
-<sub>▶️ پیش‌نمایش متحرک — برای تماشای نسخه کامل (`1080p` با صدا) روی تصویر بالا کلیک کنید: [دانلود / مشاهده MP4](docs/intro.mp4)</sub>
+<sub>⬇️ [دانلود مستقیم ویدیوی کامل (1080p با صدا · 9.5 MB)](https://github.com/secret1989/gemini-dictation/raw/main/docs/intro.mp4)</sub>
 
 <br /><br />
 
